@@ -206,3 +206,18 @@ class TestAll(unittest.TestCase):
         s = StorageRoot(root="zip://extra_fixtures/1.0/bad-storage-roots/E069_no_declaration_file.zip")
         self.assertFalse(s.validate())
         self.assertIn("E069a", s.log.codes)
+        # 0003 layout with defaults-only config.json
+        with tempfile.TemporaryDirectory(prefix="test_0003_defaults") as tempdir:
+            ext_dir = os.path.join(tempdir, "extensions", "0003-hash-and-id-n-tuple-storage-layout")
+            os.makedirs(ext_dir)
+            with open(os.path.join(tempdir, "0=ocfl_1.1"), "w", encoding="utf-8") as fh:
+                fh.write("ocfl_1.1\n")
+            with open(os.path.join(tempdir, "ocfl_layout.json"), "w", encoding="utf-8") as fh:
+                fh.write('{"extension": "0003-hash-and-id-n-tuple-storage-layout", "description": "Hashed n-tuple with object ID"}')
+            with open(os.path.join(ext_dir, "config.json"), "w", encoding="utf-8") as fh:
+                fh.write('{"extensionName": "0003-hash-and-id-n-tuple-storage-layout"}')
+            s = StorageRoot(root=tempdir)
+            self.assertTrue(s.validate())
+            self.assertEqual(s.layout.digest_algorithm, "sha256")
+            self.assertEqual(s.layout.tuple_size, 3)
+            self.assertEqual(s.layout.number_of_tuples, 3)

@@ -97,6 +97,46 @@ class TestAll(unittest.TestCase):
                                                      "numberOfTuples": 9},
                           require_extension_name=False)
 
+    def test_check_and_set_layout_params_defaults(self):
+        """Test omitted parameters keep extension 0003 defaults."""
+        # Defaults-only config.json
+        layout = Layout_0003_Hash_And_Id_N_Tuple()
+        layout.check_and_set_layout_params(
+            config={"extensionName": "0003-hash-and-id-n-tuple-storage-layout"})
+        self.assertEqual(layout.digest_algorithm, "sha256")
+        self.assertEqual(layout.tuple_size, 3)
+        self.assertEqual(layout.number_of_tuples, 3)
+        self.assertEqual(layout.identifier_to_path("object-01"), "3c0/ff4/240/object-01")
+        # Partial config overrides only specified parameters
+        layout = Layout_0003_Hash_And_Id_N_Tuple()
+        layout.check_and_set_layout_params(
+            config={"extensionName": "0003-hash-and-id-n-tuple-storage-layout",
+                    "tupleSize": 5})
+        self.assertEqual(layout.digest_algorithm, "sha256")
+        self.assertEqual(layout.tuple_size, 5)
+        self.assertEqual(layout.number_of_tuples, 3)
+        # Partial config still checked by check_full_config
+        layout = Layout_0003_Hash_And_Id_N_Tuple()
+        self.assertRaises(
+            LayoutException,
+            layout.check_and_set_layout_params,
+            config={"extensionName": "0003-hash-and-id-n-tuple-storage-layout",
+                    "tupleSize": 0})
+        # Explicit null value is still rejected
+        layout = Layout_0003_Hash_And_Id_N_Tuple()
+        self.assertRaises(
+            LayoutException,
+            layout.check_and_set_layout_params,
+            config={"extensionName": "0003-hash-and-id-n-tuple-storage-layout",
+                    "digestAlgorithm": None})
+        # Invalid value is still rejected
+        layout = Layout_0003_Hash_And_Id_N_Tuple()
+        self.assertRaises(
+            LayoutException,
+            layout.check_and_set_layout_params,
+            config={"extensionName": "0003-hash-and-id-n-tuple-storage-layout",
+                    "tupleSize": 99})
+
     def test_config(self):
         """Test config property."""
         layout = Layout_0003_Hash_And_Id_N_Tuple()
