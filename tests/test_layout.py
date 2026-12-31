@@ -89,6 +89,20 @@ class TestAll(unittest.TestCase):
                     "param": "42",
                     "extraParam": "whatever"})
         self.assertEqual(layout.param, "42")
+        # Omitted parameter keeps existing default value
+        layout.param = "default"
+        layout.check_and_set_layout_params(
+            config={"extensionName": "mylayout"})
+        self.assertEqual(layout.param, "default")
+        # Explicit None is still passed to the check method
+        layout.check_and_set_layout_params(
+            config={"extensionName": "mylayout",
+                    "param": None})
+        self.assertIsNone(layout.param)
+        # Layout with no parameters (PARAMS is None)
+        layout.PARAMS = None
+        layout.check_and_set_layout_params(
+            config={"extensionName": "mylayout"})
 
     def test_write_layout_params(self):
         """Test write_layout_params."""

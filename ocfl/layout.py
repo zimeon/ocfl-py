@@ -191,10 +191,11 @@ class Layout:
                 support for the named extension isn't implemented, or if there
                 is an error in the parameters or full configuration.
 
-        For each parameter that is recognized, the appropriate check and set
-        method in self.PARAMS is called. The methods set instance attributes.
+        For each parameter present in config that is recognized in self.PARAMS,
+        the appropriate check and set method is called to validate and set the
+        instance attribute. Omitted parameters keep their default values.
         Finally, the check_full_config method is called to check anything that
-        might required all of the configuration to be known.
+        might require all of the configuration to be known.
         """
         # Check the extensionName if required and/or specified
         if "extensionName" not in config:
@@ -202,9 +203,12 @@ class Layout:
                 raise LayoutException("Storage root extension config missing extensionName")
         elif config.get("extensionName") != self.NAME:
             raise LayoutException("Storage root extension config extensionName is %s, expected %s" % (config.get("extensionName"), self.NAME))
-        # Read and check the parameters (ignore any extra params)
-        for key, method in self.PARAMS.items():
-            method(config.get(key))
+        # Read and check any specified parameters (omitted params keep defaults,
+        # ignore any extra params)
+        if self.PARAMS is not None:
+            for key, method in self.PARAMS.items():
+                if key in config:
+                    method(config[key])
         # Finally, check full config
         self.check_full_config()
 
